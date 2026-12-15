@@ -1,0 +1,19 @@
+{
+  "name": "English Field Notes · 英语学习工作台",
+  "short_name": "English Notes",
+  "description": "四级作文、翻译、生词本与每日输入工作台",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2ecdf",
+  "theme_color": "#18312b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

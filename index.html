@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#18312b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="English Notes" />
+    <meta
+      name="description"
+      content="个人英语学习工作台：今日流程、四级作文、四级翻译、文章生词本与每日输入。"
+    />
+    <title>English Field Notes</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="paper-noise" aria-hidden="true"></div>
+    <div class="app-shell">
+      <aside class="nav-rail" aria-label="主导航">
+        <a class="brand" href="#today" data-nav="today" aria-label="回到今天">
+          <span class="brand-mark">EN</span>
+          <span class="brand-label">FIELD<br />NOTES</span>
+        </a>
+
+        <nav class="nav-list">
+          <button class="nav-item is-active" type="button" data-view="today">
+            <span class="nav-num">01</span>
+            <span>今天</span>
+          </button>
+          <button class="nav-item" type="button" data-view="route">
+            <span class="nav-num">02</span>
+            <span>路线</span>
+          </button>
+          <button class="nav-item" type="button" data-view="words">
+            <span class="nav-num">03</span>
+            <span>生词</span>
+          </button>
+          <button class="nav-item" type="button" data-view="errors">
+            <span class="nav-num">04</span>
+            <span>错题</span>
+          </button>
+          <button class="nav-item" type="button" data-view="input">
+            <span class="nav-num">05</span>
+            <span>输入</span>
+          </button>
+          <button class="nav-item" type="button" data-view="essay">
+            <span class="nav-num">06</span>
+            <span>作文</span>
+          </button>
+          <button class="nav-item" type="button" data-view="library">
+            <span class="nav-num">07</span>
+            <span>资源</span>
+          </button>
+        </nav>
+
+        <div class="rail-footer">
+          <button class="icon-button" id="exportButton" type="button" title="导出学习记录">
+            导出
+          </button>
+          <span class="local-badge">LOCAL</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel">TODAY</p>
+            <h1 class="page-title" id="pageTitle">今天只做 15 分钟</h1>
+          </div>
+          <div class="top-actions">
+            <span class="phase-pill" id="phasePill">维持期 · 先不断线</span>
+            <button class="button button-primary" id="focusButton" type="button">
+              打开专注背景板
+            </button>
+          </div>
+        </header>
+
+        <section class="view is-visible" id="view-today" data-view-panel="today">
+          <div class="dashboard-grid">
+            <article class="focus-card reveal">
+              <div class="focus-card-head">
+                <div>
+                  <p class="section-kicker">CURRENT STEP</p>
+                  <h2 id="currentTaskTitle">听音与拼写</h2>
+                </div>
+                <span class="task-index" id="currentTaskIndex">01 / 03</span>
+              </div>
+
+              <p class="focus-instruction" id="currentTaskInstruction">
+                听一个词，先拼写或复述，再看答案。不会音标也可以，先把声音和字母连起来。
+              </p>
+
+              <div class="timer-row">
+                <div class="timer" id="dashboardTimer" aria-live="polite">05:00</div>
+                <div class="timer-actions">
+                  <button class="button button-light" id="startPauseButton" type="button">
+                    开始计时
+                  </button>
+                  <button class="button button-ghost-light" id="completeButton" type="button">
+                    完成本步
+                  </button>
+                  <button
+                    class="button button-secondary"
+                    id="essayShortcutButton"
+                    type="button"
+                    hidden
+                  >
+                    打开今日练习
+                  </button>
+                </div>
+              </div>
+
+              <div class="micro-rule">
+                <span>规则</span>
+                <p>卡住不等于失败。先说出能说的，再记录一个具体问题。</p>
+              </div>
+            </article>
+
+            <aside class="week-card reveal reveal-delay-1">
+              <div class="card-heading">
+                <div>
+                  <p class="section-kicker">THIS WEEK</p>
+                  <h2>4 天就算成功</h2>
+                </div>
+                <span class="big-number" id="weekCompleteCount">0</span>
+              </div>
+
+              <div class="week-days" id="weekDays" aria-label="本周完成情况"></div>
+              <div class="week-progress-track" aria-hidden="true">
+                <span id="weekProgressBar"></span>
+              </div>
+              <p class="muted" id="weekMessage">先完成第一天，不需要一次安排整周。</p>
+
+              <button class="button button-secondary full-width" id="miniButton" type="button">
+                置顶小窗陪伴
+              </button>
+            </aside>
+          </div>
+
+          <section class="today-section reveal reveal-delay-2" aria-labelledby="todayFlowTitle">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">THE WHOLE DAY</p>
+                <h2 id="todayFlowTitle">今天的三步</h2>
+              </div>
+              <span class="completion-label" id="todayCompletionLabel">0 / 3 完成</span>
+            </div>
+
+            <div class="today-flow" id="todayFlow">
+              <article class="flow-step" data-task="sound">
+                <span class="flow-number">01</span>
+                <div class="flow-copy">
+                  <h3>听音与拼写</h3>
+                  <p>声音 → 拼写 → 朗读</p>
+                </div>
+                <span class="flow-state">5 MIN</span>
+              </article>
+              <article class="flow-step" data-task="recall">
+                <span class="flow-number">02</span>
+                <div class="flow-copy">
+                  <h3>主动回忆</h3>
+                  <p>墨墨只处理“想不起来”的词</p>
+                </div>
+                <span class="flow-state">5 MIN</span>
+              </article>
+              <article class="flow-step" data-task="essay">
+                <span class="flow-number">03</span>
+                <div class="flow-copy">
+                  <h3>作文或翻译</h3>
+                  <p>每天两篇轮换，任选一个完成</p>
+                </div>
+                <span class="flow-state">5 MIN</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="principles-grid reveal reveal-delay-3" aria-label="执行原则">
+            <article class="mini-card coral-card">
+              <p class="section-kicker">IF YOU MISS A DAY</p>
+              <h3>不补双份</h3>
+              <p>第二天直接从 15 分钟继续。能回来，比连续数字重要。</p>
+            </article>
+            <article class="mini-card sage-card">
+              <p class="section-kicker">WHAT TO TRACK</p>
+              <h3>只记三个数</h3>
+              <p>完成天数、默写句数、重复错误。不要每天问“有没有变好”。</p>
+            </article>
+            <article class="mini-card ink-card">
+              <p class="section-kicker">AFTER FINALS</p>
+              <h3>1 月 8 日再加速</h3>
+              <p>现在保持不断线。期末结束后再进入每天 45 分钟的正式阶段。</p>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-route" data-view-panel="route">
+          <div class="view-intro">
+            <p class="section-kicker">STANDARD ROUTE</p>
+            <h2>先修复基础，再选择考试</h2>
+            <p>
+              四六级和雅思共享底层能力，但不要同时高强度准备。当前阶段只要求不断线，期末结束后按顺序推进。
+            </p>
+          </div>
+
+          <div class="route-ladder">
+            <article class="route-stage current">
+              <span class="stage-number">00</span>
+              <div>
+                <div class="stage-meta">
+                  <span>现在 — 1 月 8 日</span>
+                  <span class="stage-tag">当前</span>
+                </div>
+                <h3>维持期 · 15 分钟</h3>
+                <p>听音拼写 5 分钟、墨墨回忆 5 分钟、作文或翻译 5 分钟。每周完成 4 天。</p>
+              </div>
+            </article>
+
+            <article class="route-stage">
+              <span class="stage-number">01</span>
+              <div>
+                <div class="stage-meta">
+                  <span>期末结束后 · 6～8 周</span>
+                  <span class="stage-tag">基础</span>
+                </div>
+                <h3>声音、拼写与基础句</h3>
+                <p>
+                  每天 45 分钟：发音拼写 10、词汇 15、听读 10、作文 10。先掌握高频词和六组基础句型。
+                </p>
+              </div>
+            </article>
+
+            <article class="route-stage">
+              <span class="stage-number">02</span>
+              <div>
+                <div class="stage-meta">
+                  <span>基础稳定后 · 6～8 周</span>
+                  <span class="stage-tag">输入</span>
+                </div>
+                <h3>短音频与分级阅读</h3>
+                <p>
+                  30～60 秒精听，每天复述；每周 2～3 篇短文。句子先找主干，再判断从句和指代。
+                </p>
+              </div>
+            </article>
+
+            <article class="route-stage">
+              <span class="stage-number">03</span>
+              <div>
+                <div class="stage-meta">
+                  <span>有输出需求时</span>
+                  <span class="stage-tag">输出</span>
+                </div>
+                <h3>对话与写作反馈</h3>
+                <p>
+                  同一道题录三次：初答、修订、再现。每周一篇短文改两遍，记录三个重复错误。
+                </p>
+              </div>
+            </article>
+
+            <article class="route-stage">
+              <span class="stage-number">04</span>
+              <div>
+                <div class="stage-meta">
+                  <span>成绩公布后</span>
+                  <span class="stage-tag">考试</span>
+                </div>
+                <h3>只选一个主目标</h3>
+                <p>
+                  四级未过：重考四级；已过：选择六级、雅思或日常交流。最后 6～8 周加入真题与限时模拟。
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <article class="method-card">
+            <p class="section-kicker">WEEKLY STANDARD</p>
+            <h3>45 分钟正常版的固定顺序</h3>
+            <div class="method-line">
+              <span>10m 发音拼写</span>
+              <span>15m 词汇回忆</span>
+              <span>15m 听读输入</span>
+              <span>10m 作文跟读与默写</span>
+            </div>
+            <p class="muted">
+              记忆靠主动提取，不靠重复阅读；语法由错误驱动，每周最多处理三个高频问题。
+            </p>
+          </article>
+        </section>
+
+        <section class="view" id="view-words" data-view-panel="words">
+          <div class="view-intro split-intro">
+            <div>
+              <p class="section-kicker">ARTICLE WORDBOOK</p>
+              <h2>文章生词本，不重复做一套背词系统</h2>
+              <p>墨墨继续负责长期复习。这里只暂存你在作文、翻译和听力中真正遇到的词，之后批量导入墨墨。</p>
+            </div>
+            <button class="button button-secondary" id="copyWordbookButton" type="button">
+              复制全部生词
+            </button>
+          </div>
+
+          <div class="work-grid wordbook-grid">
+            <article class="notebook-summary-card">
+              <div class="card-heading">
+                <div>
+                  <p class="section-kicker">READY FOR MOMO</p>
+                  <h3>待导入墨墨</h3>
+                </div>
+                <span class="wordbook-count" id="wordbookCount">0</span>
+              </div>
+              <div class="notebook-rule">
+                <span>长期复习</span>
+                <strong>墨墨</strong>
+              </div>
+              <div class="notebook-rule">
+                <span>文章暂存</span>
+                <strong>本页面</strong>
+              </div>
+              <p class="notebook-tip">
+                在作文的“点词查词”模式中点击生词，就能连同原句一起收藏。这里不再设置遗忘曲线或复习评分。
+              </p>
+              <button class="button button-primary full-width" id="openWordLookupButton" type="button">
+                去今日作文查词
+              </button>
+            </article>
+
+            <form class="entry-card" id="wordForm">
+              <div class="card-heading">
+                <div>
+                  <p class="section-kicker">ADD MANUALLY</p>
+                  <h3>也可以手动暂存</h3>
+                </div>
+              </div>
+              <label>
+                英文
+                <input id="wordInput" name="term" type="text" autocomplete="off" required />
+              </label>
+              <label>
+                中文意思
+                <input
+                  id="meaningInput"
+                  name="meaning"
+                  type="text"
+                  placeholder="可以稍后补充"
+                />
+              </label>
+              <label>
+                原句或搭配
+                <textarea
+                  id="exampleInput"
+                  name="example"
+                  rows="3"
+                  placeholder="例如：bridge the gap"
+                ></textarea>
+              </label>
+              <button class="button button-primary" type="submit">收藏到文章生词本</button>
+              <p class="form-note">收藏后补充释义，再复制或导出到墨墨。</p>
+            </form>
+          </div>
+
+          <div class="word-list-heading">
+            <h3>文章生词本</h3>
+            <span id="wordTotalLabel">0 个</span>
+          </div>
+          <div class="word-list" id="wordList"></div>
+        </section>
+
+        <section class="view" id="view-errors" data-view-panel="errors">
+          <div class="view-intro">
+            <p class="section-kicker">ERROR LEDGER</p>
+            <h2>只抓反复出现的问题</h2>
+            <p>每次记录原句、正确表达和规则。每周从账本中选出现最多的三个错误。</p>
+          </div>
+
+          <form class="error-form" id="errorForm">
+            <label>
+              原句
+              <input id="originalInput" type="text" placeholder="People is..." required />
+            </label>
+            <label>
+              正确表达
+              <input id="correctedInput" type="text" placeholder="People are..." required />
+            </label>
+            <label>
+              类型
+              <select id="errorTypeInput">
+                <option>单词不认识</option>
+                <option>认识但没想起</option>
+                <option>语法</option>
+                <option>搭配</option>
+                <option>听力</option>
+                <option>阅读定位</option>
+                <option>时间不足</option>
+              </select>
+            </label>
+            <button class="button button-primary" type="submit">记入账本</button>
+          </form>
+
+          <div class="error-summary" id="errorSummary"></div>
+          <div class="error-list" id="errorList"></div>
+        </section>
+
+        <section class="view" id="view-input" data-view-panel="input">
+          <div class="essay-hero">
+            <div>
+              <p class="section-kicker">DAILY INPUT LAB</p>
+              <h2>一段离线音频，一篇短阅读</h2>
+              <p>
+                不再依赖可能失效或无法访问的外部链接。每天内置一篇约 100 词原创短文，浏览器离线朗读，先听后读。
+              </p>
+            </div>
+            <div class="input-progress-card">
+              <span id="inputCycleLabel">CYCLE DAY 01 / 14</span>
+              <strong id="inputProgressCount">0/2</strong>
+              <small>COMPLETED</small>
+            </div>
+          </div>
+
+          <article class="input-reader-card">
+            <div class="input-reader-toolbar">
+              <div>
+                <p class="section-kicker">TODAY'S MICRO INPUT</p>
+                <h3 id="inputTitle">A Morning Routine That Works</h3>
+                <span id="inputZhTitle">有效率的晨间习惯</span>
+              </div>
+              <div class="input-audio-controls">
+                <label class="speed-control">
+                  语速
+                  <select id="inputSpeedSelect" aria-label="输入音频语速">
+                    <option value="0.72">慢速 0.72×</option>
+                    <option value="0.84" selected>练习 0.84×</option>
+                    <option value="1">常速 1.0×</option>
+                  </select>
+                </label>
+                <button class="button button-primary" id="inputPlayButton" type="button">
+                  播放音频
+                </button>
+                <button class="button button-ghost" id="inputStopButton" type="button">
+                  停止
+                </button>
+              </div>
+            </div>
+
+            <div class="input-listen-stage">
+              <span class="input-listening-mark">LISTEN</span>
+              <div>
+                <h4>第一遍不看文本</h4>
+                <p>播放完成后，用一句英文或中文说明主题。需要核对时再打开原文，不需要整篇逐字听懂。</p>
+              </div>
+            </div>
+
+            <div class="input-text-controls">
+              <button class="button button-secondary" id="inputTranscriptToggle" type="button">
+                显示文本并逐句听
+              </button>
+              <button class="button button-ghost" id="inputTranslationToggle" type="button" hidden>
+                显示中文译文
+              </button>
+              <button class="button button-ghost" id="inputGlossaryToggle" type="button" hidden>
+                显示重点词
+              </button>
+            </div>
+
+            <section class="input-transcript-panel" id="inputTranscriptPanel" hidden>
+              <p class="section-kicker">TRANSCRIPT</p>
+              <div class="input-transcript" id="inputTranscript"></div>
+              <div class="input-translation" id="inputTranslation" hidden></div>
+              <div class="input-glossary" id="inputGlossary" hidden></div>
+            </section>
+
+            <div class="input-complete-row">
+              <button class="button button-secondary" id="inputAudioDoneButton" type="button">
+                完成今日音频
+              </button>
+              <button class="button button-ghost" id="inputReadingDoneButton" type="button">
+                完成今日阅读
+              </button>
+              <p>听完、核对并复述一次即可完成音频；读文本并说出三点即可完成阅读。</p>
+            </div>
+          </article>
+
+          <article class="input-principle-card">
+            <div>
+              <p class="section-kicker">ONE STANDARD</p>
+              <h3>能复述，才算完成输入</h3>
+            </div>
+            <p>
+              音频由浏览器内置英语语音生成，优点是稳定、离线、无版权链接依赖；不足是语调不如真人自然。以后部署到 GitHub Pages 后，可直接替换为开源录音。现在先完成
+              <strong>“It is about...”</strong> 并能连续复述三句。
+            </p>
+          </article>
+        </section>
+
+        <section class="view" id="view-essay" data-view-panel="essay">
+          <div class="essay-hero">
+            <div>
+              <p class="section-kicker">14-DAY CET-4 EXPRESSION CYCLE</p>
+              <h2>每天一篇：作文或翻译，选一个完成</h2>
+              <p>
+                作文和翻译各自准备 14 天内容，第十四天之后自动回到第一天。每天只完成其中一项，就会记作今天的第三步。
+              </p>
+            </div>
+            <div class="essay-count-card">
+              <span id="expressionCycleLabel">CYCLE DAY 01 / 14</span>
+              <strong id="expressionCount">150</strong>
+              <small id="expressionCountLabel">WORDS · 10 句</small>
+            </div>
+          </div>
+
+          <div class="expression-track-tabs" role="tablist" aria-label="今日表达练习类型">
+            <button
+              class="expression-track-tab is-active"
+              id="compositionTrackButton"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="compositionTrack"
+            >
+              <span>01</span>
+              <strong>四级作文</strong>
+              <small>朗读 · 翻译 · 逐句默写</small>
+            </button>
+            <button
+              class="expression-track-tab"
+              id="translationTrackButton"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="translationTrack"
+            >
+              <span>02</span>
+              <strong>四级翻译</strong>
+              <small>限时翻译 · 隐藏参考译文</small>
+            </button>
+          </div>
+
+          <div id="compositionTrack">
+          <article class="writing-prompt-card">
+            <div class="writing-prompt-head">
+              <div>
+                <p class="section-kicker">PART I · WRITING</p>
+                <h3>四级写作模拟题</h3>
+              </div>
+              <div class="prompt-meta">
+                <span>30 MINUTES</span>
+                <strong>120–180 WORDS</strong>
+              </div>
+            </div>
+            <h4 id="writingPromptTitle">Making Good Use of College Time</h4>
+            <p id="writingPromptDirections"></p>
+          </article>
+          <article class="essay-studio">
+            <div class="essay-toolbar">
+              <div>
+                <p class="section-kicker">TODAY'S ESSAY</p>
+                <h3 id="essayTitle">Making Good Use of College Time</h3>
+                <span id="essayZhTitle">善用大学时间</span>
+              </div>
+              <div class="essay-audio-controls">
+                <div class="lookup-mode-switch" role="group" aria-label="点击文本方式">
+                  <button
+                    class="is-active"
+                    id="sentenceSelectModeButton"
+                    type="button"
+                  >
+                    点句朗读
+                  </button>
+                  <button id="wordSelectModeButton" type="button">点词查词</button>
+                </div>
+                <label class="speed-control">
+                  语速
+                  <select id="essaySpeedSelect" aria-label="朗读语速">
+                    <option value="0.72">慢速 0.72×</option>
+                    <option value="0.88" selected>练习 0.88×</option>
+                    <option value="1">常速 1.0×</option>
+                  </select>
+                </label>
+                <button class="button button-primary" id="essayPlayAllButton" type="button">
+                  朗读整篇
+                </button>
+                <button class="button button-ghost" id="essayStopButton" type="button">
+                  停止
+                </button>
+              </div>
+            </div>
+
+            <div class="essay-mode-tabs" role="tablist" aria-label="作文练习方式">
+              <button
+                class="essay-mode-tab is-active"
+                id="essayReadModeButton"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="essayReadPanel"
+              >
+                01 / 逐句跟读
+              </button>
+              <button
+                class="essay-mode-tab"
+                id="essayDictationModeButton"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="essayDictationPanel"
+              >
+                02 / 听写默写
+              </button>
+            </div>
+
+            <section class="essay-read-panel" id="essayReadPanel" role="tabpanel">
+              <div class="essay-read-hint">
+                <span>READ</span>
+                <p>点击任意一句可以单独听；也可以先播放整篇，再选出最难的一句反复跟读。</p>
+              </div>
+              <div class="essay-text" id="essayText"></div>
+              <div class="word-lookup-panel" id="wordLookupPanel" hidden>
+                <div class="word-lookup-main">
+                  <span class="section-kicker">WORD LOOKUP</span>
+                  <div class="lookup-word-line">
+                    <h3 id="lookupWord">word</h3>
+                    <span id="lookupPhonetic">/…/</span>
+                  </div>
+                  <div class="lookup-senses" id="lookupSenses"></div>
+                  <p id="lookupSource"></p>
+                </div>
+                <div class="word-lookup-actions">
+                  <input
+                    id="lookupMeaningInput"
+                    type="text"
+                    placeholder="补充中文意思或搭配"
+                    aria-label="补充中文意思或搭配"
+                  />
+                  <button
+                    class="button lookup-star-button"
+                    id="lookupStarButton"
+                    type="button"
+                    aria-pressed="false"
+                  >
+                    <span aria-hidden="true">☆</span>
+                    <span id="lookupStarLabel">收藏</span>
+                  </button>
+                  <button class="button button-ghost" id="lookupSpeakButton" type="button">
+                    再读一次
+                  </button>
+                </div>
+              </div>
+              <div class="essay-translation">
+                <button class="translation-toggle" id="essayTranslationToggle" type="button">
+                  显示中文翻译
+                </button>
+                <div class="essay-translation-content" id="essayTranslationContent" hidden></div>
+              </div>
+            </section>
+
+            <section
+              class="essay-dictation-panel"
+              id="essayDictationPanel"
+              role="tabpanel"
+              hidden
+            >
+              <div class="dictation-progress" id="dictationProgress" aria-label="逐句完成进度"></div>
+
+              <div class="dictation-stage">
+                <div class="dictation-heading">
+                  <div>
+                    <p class="section-kicker">SENTENCE BY SENTENCE</p>
+                    <h3 id="dictationPosition">第 1 句 / 共 8 句</h3>
+                  </div>
+                  <button class="audio-orb" id="dictationPlayButton" type="button">
+                    <span>▶</span>
+                    播放本句
+                  </button>
+                </div>
+
+                <p class="dictation-instruction">
+                  原文已经隐藏。播放一句，凭记忆打出完整句子；标点和小写不会影响判断。
+                </p>
+
+                <label class="dictation-input-label" for="dictationInput">
+                  打字默写
+                </label>
+                <textarea
+                  id="dictationInput"
+                  rows="4"
+                  spellcheck="false"
+                  autocomplete="off"
+                  placeholder="Type the sentence you have just heard..."
+                ></textarea>
+
+                <div class="dictation-buttons">
+                  <button class="button button-primary" id="dictationCheckButton" type="button">
+                    检查这一句
+                  </button>
+                  <button class="button button-secondary" id="dictationRevealButton" type="button">
+                    显示答案
+                  </button>
+                  <button class="button button-ghost" id="dictationPrevButton" type="button">
+                    上一句
+                  </button>
+                  <button class="button button-ghost" id="dictationNextButton" type="button">
+                    下一句
+                  </button>
+                </div>
+
+                <div class="dictation-feedback" id="dictationFeedback" hidden>
+                  <div class="feedback-heading">
+                    <div>
+                      <span class="feedback-label">RESULT</span>
+                      <h4 id="dictationFeedbackTitle">检查结果</h4>
+                    </div>
+                    <span id="dictationScore">0 / 0 词</span>
+                  </div>
+                  <p class="dictation-target" id="dictationTarget"></p>
+                  <div class="dictation-diff" id="dictationDiff"></div>
+                  <p class="feedback-note" id="dictationFeedbackNote"></p>
+                </div>
+              </div>
+
+              <aside class="dictation-method">
+                <p class="section-kicker">HOW TO USE</p>
+                <h3>一句听三遍，比整篇听十遍更容易入门</h3>
+                <ol>
+                  <li><span>1</span>先播放本句，不打字。</li>
+                  <li><span>2</span>再听一遍，把能记住的词打出来。</li>
+                  <li><span>3</span>检查后只看漏掉的词，再重听一次。</li>
+                </ol>
+              </aside>
+            </section>
+
+            <p class="essay-voice-status" id="essayVoiceStatus">
+              朗读使用浏览器内置英语语音；点击播放后才会发声。
+            </p>
+
+            <section class="language-points-section">
+              <div class="language-points-head">
+                <div>
+                  <p class="section-kicker">CET-4 CORE EXPRESSIONS</p>
+                  <h3>固定句式与搭配</h3>
+                  <p>只讲四级作文真正能直接迁移的表达，先看原句，再仿写一句。</p>
+                </div>
+                <button class="button button-secondary" id="essayLanguageToggle" type="button">
+                  展开本篇语言点
+                </button>
+              </div>
+              <div class="language-point-grid" id="essayLanguagePoints" hidden></div>
+            </section>
+          </article>
+          </div>
+
+          <div id="translationTrack" hidden>
+            <article class="translation-studio">
+              <div class="translation-toolbar">
+                <div>
+                  <p class="section-kicker">TODAY'S CET-4 TRANSLATION</p>
+                  <h3 id="translationTitle">中国茶文化</h3>
+                  <span id="translationTopic">传统文化 · 日常生活</span>
+                </div>
+                <span class="translation-type-tag">汉译英 · 约 150 字</span>
+              </div>
+
+              <div class="translation-work-grid">
+                <section class="translation-source-panel">
+                  <div class="translation-panel-heading">
+                    <span>01</span>
+                    <div>
+                      <p class="section-kicker">CHINESE SOURCE</p>
+                      <h3>中文原文</h3>
+                    </div>
+                  </div>
+                  <div class="translation-source-text" id="translationSourceText"></div>
+                </section>
+
+                <section class="translation-reference-panel">
+                  <div class="translation-panel-heading">
+                    <span>02</span>
+                    <div>
+                      <p class="section-kicker">REFERENCE</p>
+                      <h3>参考译文</h3>
+                    </div>
+                  </div>
+                  <div class="translation-secret" id="translationSecret">
+                    <span>REFERENCE HIDDEN</span>
+                    <p>先独立完成翻译，再打开参考译文。看到差距后再修改一句，比直接抄写更有效。</p>
+                    <button class="button button-secondary" id="translationRevealButton" type="button">
+                      查看参考译文
+                    </button>
+                  </div>
+                  <div class="translation-reference-text" id="translationReferenceText" hidden></div>
+                </section>
+              </div>
+
+              <section class="translation-writing-panel">
+                <div class="translation-writing-head">
+                  <div>
+                    <p class="section-kicker">YOUR VERSION</p>
+                    <h3>先写下你的译文</h3>
+                  </div>
+                  <span id="translationWordCount">0 words</span>
+                </div>
+                <textarea
+                  id="translationDraft"
+                  rows="8"
+                  spellcheck="true"
+                  placeholder="在这里逐句完成汉译英。草稿会自动保存在本机。"
+                ></textarea>
+                <div class="translation-actions">
+                  <button class="button button-primary" id="translationCompleteButton" type="button">
+                    完成今日翻译
+                  </button>
+                  <button class="button button-ghost" id="translationHideButton" type="button" hidden>
+                    隐藏参考译文
+                  </button>
+                  <span class="translation-choice-note">今天完成作文或翻译中的任意一项即可。</span>
+                </div>
+              </section>
+
+              <section class="language-points-section translation-language-section">
+                <div class="language-points-head">
+                  <div>
+                    <p class="section-kicker">TRANSLATION CHUNKS</p>
+                    <h3>采分点与固定搭配</h3>
+                    <p>按中文意群整理参考译文，不鼓励逐字翻译，也不要求整句硬套。</p>
+                  </div>
+                  <button class="button button-secondary" id="translationLanguageToggle" type="button">
+                    展开翻译搭配
+                  </button>
+                </div>
+                <div class="language-point-grid" id="translationLanguagePoints" hidden></div>
+              </section>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-library" data-view-panel="library">
+          <div class="view-intro">
+            <p class="section-kicker">EXTENDED LIBRARY · OPTIONAL</p>
+            <h2>扩展资源，不是每日任务的必要依赖</h2>
+            <p>每日音频和短阅读已经内置在“输入”页，不依赖下面的外站链接。这里只保留以后可能使用的扩展入口，打不开也不影响正常学习。</p>
+          </div>
+
+          <div class="resource-grid">
+            <a class="resource-card" href="https://learningenglish.voanews.com/" target="_blank" rel="noreferrer">
+              <span class="resource-type">LISTENING · 入门</span>
+              <h3>VOA Learning English</h3>
+              <p>慢速、短篇、主题清晰。适合听大意、跟读和复述。</p>
+              <span class="resource-arrow">↗</span>
+            </a>
+            <a class="resource-card" href="https://www.bbc.co.uk/learningenglish/" target="_blank" rel="noreferrer">
+              <span class="resource-type">LISTENING · 基础</span>
+              <h3>BBC Learning English</h3>
+              <p>短音频和基础语法。每次只取一个意群，不追完整课程。</p>
+              <span class="resource-arrow">↗</span>
+            </a>
+            <a class="resource-card" href="https://theconversation.com/" target="_blank" rel="noreferrer">
+              <span class="resource-type">READING · 中级</span>
+              <h3>The Conversation</h3>
+              <p>研究者撰写的解释性文章。后期做一百词摘要和观点复述。</p>
+              <span class="resource-arrow">↗</span>
+            </a>
+          </div>
+
+          <div class="subsection-heading">
+            <div>
+              <p class="section-kicker">OPEN SOURCE</p>
+              <h3>开源工具只留四个候选</h3>
+            </div>
+          </div>
+          <div class="open-source-list">
+            <a href="https://github.com/RealKai42/qwerty-learner" target="_blank" rel="noreferrer">
+              <strong>Qwerty Learner</strong>
+              <span>拼写、默写、CET 词表</span>
+            </a>
+            <a href="https://github.com/ankitects/anki" target="_blank" rel="noreferrer">
+              <strong>Anki</strong>
+              <span>长期间隔复习，现阶段不急着迁移</span>
+            </a>
+            <a href="https://github.com/LuteOrg/lute-v3" target="_blank" rel="noreferrer">
+              <strong>LUTE v3</strong>
+              <span>通过文章追踪认识与不认识的词</span>
+            </a>
+            <a href="https://github.com/languagetool-org/languagetool" target="_blank" rel="noreferrer">
+              <strong>LanguageTool</strong>
+              <span>基础语法与拼写检查</span>
+            </a>
+          </div>
+
+          <section class="backup-panel">
+            <div>
+              <p class="section-kicker">ONE-PERSON DATA TRANSFER</p>
+              <h3>电脑与手机手动同步</h3>
+              <p>
+                GitHub 只托管页面，不会看到或同步你的学习记录。在一台设备导出 JSON，再通过 AirDrop 或 iCloud 传给另一台设备并导入。
+              </p>
+            </div>
+            <div class="backup-actions">
+              <button class="button button-primary" id="libraryExportButton" type="button">
+                导出学习记录
+              </button>
+              <button class="button button-secondary" id="importDataButton" type="button">
+                导入学习记录
+              </button>
+              <input id="importDataInput" type="file" accept="application/json,.json" hidden />
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="focus-board" id="focusBoard" hidden>
+      <div class="focus-board-orbit" aria-hidden="true"></div>
+      <button class="focus-close" id="closeFocusButton" type="button" aria-label="关闭背景板">
+        返回工作台
+      </button>
+      <div class="focus-board-content">
+        <p class="focus-board-kicker">ENGLISH / 15 MINUTES</p>
+        <h2 id="focusTaskTitle">听音与拼写</h2>
+        <p class="focus-board-instruction" id="focusTaskInstruction">
+          听一个词，先拼写或复述，再看答案。
+        </p>
+        <div class="focus-board-time" id="focusTimer" aria-live="polite">05:00</div>
+        <div class="focus-board-progress">
+          <span id="focusProgressBar"></span>
+        </div>
+        <div class="focus-board-actions">
+          <button class="button button-light" id="focusStartButton" type="button">开始</button>
+          <button class="button button-ghost-light" id="focusDoneButton" type="button">
+            完成并继续
+          </button>
+        </div>
+        <p class="focus-board-note">你只需要完成眼前这一步。中断后回来，也算继续。</p>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="content.js"></script>
+    <script src="language.js"></script>
+    <script src="input-content.js"></script>
+    <script src="dictionary.js"></script>
+    <script src="prompts.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
