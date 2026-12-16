@@ -613,8 +613,20 @@
 
             <section class="essay-read-panel" id="essayReadPanel" role="tabpanel">
               <div class="essay-read-hint">
-                <span>READ</span>
-                <p id="essayReadHint">点任意单词即可朗读并查看词性、释义；点星号直接收藏。</p>
+                <div class="essay-read-hint-copy">
+                  <span>READ</span>
+                  <p id="essayReadHint">点任意单词即可朗读并查看词性、释义；点星号直接收藏。</p>
+                </div>
+                <button
+                  class="read-hint-star"
+                  id="readHintStarButton"
+                  type="button"
+                  aria-pressed="false"
+                  disabled
+                >
+                  <span id="readHintStarIcon" aria-hidden="true">☆</span>
+                  <span id="readHintStarLabel">先点一个单词</span>
+                </button>
               </div>
               <div class="essay-text" id="essayText"></div>
               <div class="essay-translation">

@@ -444,6 +444,9 @@
       "essayDictationPanel",
       "essayText",
       "essayReadHint",
+      "readHintStarButton",
+      "readHintStarIcon",
+      "readHintStarLabel",
       "wordLookupPanel",
       "lookupWord",
       "lookupPhonetic",
@@ -1356,6 +1359,14 @@
     return null;
   }
 
+  function resetReadHintStar(message = "先点一个单词") {
+    elements.readHintStarButton.disabled = true;
+    elements.readHintStarButton.classList.remove("is-active");
+    elements.readHintStarButton.setAttribute("aria-pressed", "false");
+    elements.readHintStarIcon.textContent = "☆";
+    elements.readHintStarLabel.textContent = message;
+  }
+
   function updateLookupStar(existing) {
     elements.lookupStarButton.classList.toggle("is-active", Boolean(existing));
     elements.lookupStarButton.setAttribute(
@@ -1365,6 +1376,26 @@
     elements.lookupStarButton.querySelector("span:first-child").textContent =
       existing ? "★" : "☆";
     elements.lookupStarLabel.textContent = existing ? "已收藏" : "收藏";
+    if (
+      selectedLookupWord?.sourceType === "essay" &&
+      wordLookupMode === "word"
+    ) {
+      elements.readHintStarButton.disabled = false;
+      elements.readHintStarButton.classList.toggle(
+        "is-active",
+        Boolean(existing),
+      );
+      elements.readHintStarButton.setAttribute(
+        "aria-pressed",
+        String(Boolean(existing)),
+      );
+      elements.readHintStarIcon.textContent = existing ? "★" : "☆";
+      elements.readHintStarLabel.textContent = existing
+        ? `已收藏 ${selectedLookupWord.term}`
+        : `收藏 ${selectedLookupWord.term}`;
+    } else {
+      resetReadHintStar();
+    }
   }
 
   function lookupWord(word, sentence, sourceType, sourceTitle) {
@@ -1500,6 +1531,17 @@
     }
     if (!selectedLookupWord || wordLookupMode !== "word") {
       elements.wordLookupPanel.hidden = true;
+      resetReadHintStar(
+        wordLookupMode === "word" ? "先点一个单词" : "切到点词模式",
+      );
+    } else if (selectedLookupWord.sourceType === "essay") {
+      const existing = state.words.find(
+        (item) =>
+          normalizeLookupTerm(item.term) === selectedLookupWord.term,
+      );
+      updateLookupStar(existing);
+    } else {
+      resetReadHintStar();
     }
     elements.essayTranslationContent.innerHTML = essay.translation
       .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
@@ -2235,6 +2277,7 @@
       setWordLookupMode("word"),
     );
     elements.lookupStarButton.addEventListener("click", saveLookupWord);
+    elements.readHintStarButton.addEventListener("click", saveLookupWord);
     elements.lookupMeaningInput.addEventListener("change", () => {
       if (!selectedLookupWord) return;
       const existing = state.words.find(
