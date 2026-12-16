@@ -1537,15 +1537,22 @@ select:focus {
 }
 
 .word-lookup-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 1100;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 0.72fr);
+  width: min(1040px, calc(100vw - 28px));
   gap: 18px;
   align-items: center;
-  margin-top: 22px;
   padding: 20px;
   color: var(--card);
   background: var(--ink);
+  border: 1px solid rgba(239, 199, 94, 0.28);
   border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(13, 30, 26, 0.36);
+  transform: translateX(-50%);
 }
 
 .word-lookup-main h3 {
@@ -2772,32 +2779,65 @@ select:focus {
   gap: 7px;
 }
 
-.input-transcript-sentence {
-  padding: 8px 10px;
-  color: var(--ink);
+.input-transcript-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  padding: 5px 8px;
   background: transparent;
-  border: 0;
   border-left: 2px solid transparent;
-  border-radius: 3px;
-  font-family: "Iowan Old Style", "Baskerville", "Times New Roman", serif;
-  font-size: clamp(18px, 2vw, 23px);
-  line-height: 1.65;
-  text-align: left;
-  cursor: pointer;
+  border-radius: 4px;
   transition:
     background 130ms ease,
     border-color 130ms ease;
 }
 
-.input-transcript-sentence:hover {
-  background: rgba(239, 199, 94, 0.24);
-  border-left-color: var(--yellow);
+.input-transcript-line:hover {
+  background: rgba(239, 199, 94, 0.13);
 }
 
-.input-transcript-sentence.is-reading {
+.input-transcript-line.is-reading {
+  background: rgba(232, 111, 69, 0.13);
+  border-left-color: var(--coral);
+}
+
+.input-sentence-play {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-top: 7px;
+  padding: 0;
   color: var(--card);
+  background: var(--sage-dark);
+  border: 0;
+  border-radius: 50%;
+  font-size: 8px;
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    background 130ms ease;
+}
+
+.input-sentence-play:hover {
   background: var(--coral);
-  border-left-color: var(--coral-dark);
+  transform: scale(1.08);
+}
+
+.input-transcript-line.is-reading .input-sentence-play {
+  background: var(--coral);
+}
+
+.input-transcript-sentence {
+  padding: 3px 2px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font-family: "Iowan Old Style", "Baskerville", "Times New Roman", serif;
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.65;
+  text-align: left;
 }
 
 .input-translation {

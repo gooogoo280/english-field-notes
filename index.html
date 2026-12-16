@@ -455,7 +455,7 @@
 
             <div class="input-text-controls">
               <button class="button button-secondary" id="inputTranscriptToggle" type="button">
-                显示文本并逐句听
+                显示文本：点词、听句、收藏
               </button>
               <button class="button button-ghost" id="inputTranslationToggle" type="button" hidden>
                 显示中文译文
@@ -617,38 +617,6 @@
                 <p id="essayReadHint">点任意单词即可朗读并查看词性、释义；点星号直接收藏。</p>
               </div>
               <div class="essay-text" id="essayText"></div>
-              <div class="word-lookup-panel" id="wordLookupPanel" hidden>
-                <div class="word-lookup-main">
-                  <span class="section-kicker">WORD LOOKUP</span>
-                  <div class="lookup-word-line">
-                    <h3 id="lookupWord">word</h3>
-                    <span id="lookupPhonetic">/…/</span>
-                  </div>
-                  <div class="lookup-senses" id="lookupSenses"></div>
-                  <p id="lookupSource"></p>
-                </div>
-                <div class="word-lookup-actions">
-                  <input
-                    id="lookupMeaningInput"
-                    type="text"
-                    placeholder="补充中文意思或搭配"
-                    aria-label="补充中文意思或搭配"
-                  />
-                  <button
-                    class="button lookup-star-button"
-                    id="lookupStarButton"
-                    type="button"
-                    aria-pressed="false"
-                  >
-                    <span aria-hidden="true">☆</span>
-                    <span id="lookupStarLabel">收藏</span>
-                  </button>
-                  <button class="button button-ghost" id="lookupSpeakButton" type="button">
-                    再读一次
-                  </button>
-                  <p class="lookup-helper">点星号会直接收藏，补充框可以留空。</p>
-                </div>
-              </div>
               <div class="essay-translation">
                 <button class="translation-toggle" id="essayTranslationToggle" type="button">
                   显示中文翻译
@@ -933,6 +901,39 @@
           </button>
         </div>
         <p class="focus-board-note">你只需要完成眼前这一步。中断后回来，也算继续。</p>
+      </div>
+    </div>
+
+    <div class="word-lookup-panel" id="wordLookupPanel" hidden>
+      <div class="word-lookup-main">
+        <span class="section-kicker">WORD LOOKUP</span>
+        <div class="lookup-word-line">
+          <h3 id="lookupWord">word</h3>
+          <span id="lookupPhonetic">/…/</span>
+        </div>
+        <div class="lookup-senses" id="lookupSenses"></div>
+        <p id="lookupSource"></p>
+      </div>
+      <div class="word-lookup-actions">
+        <input
+          id="lookupMeaningInput"
+          type="text"
+          placeholder="补充中文意思或搭配"
+          aria-label="补充中文意思或搭配"
+        />
+        <button
+          class="button lookup-star-button"
+          id="lookupStarButton"
+          type="button"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">☆</span>
+          <span id="lookupStarLabel">收藏</span>
+        </button>
+        <button class="button button-ghost" id="lookupSpeakButton" type="button">
+          再读一次
+        </button>
+        <p class="lookup-helper">点星号会直接收藏，补充框可以留空。</p>
       </div>
     </div>
 

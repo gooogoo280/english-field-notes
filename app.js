@@ -1367,14 +1367,14 @@
     elements.lookupStarLabel.textContent = existing ? "已收藏" : "收藏";
   }
 
-  function lookupEssayWord(word, sentence, sentenceIndex) {
+  function lookupWord(word, sentence, sourceType, sourceTitle) {
     const term = normalizeLookupTerm(word);
     if (!term) return;
     selectedLookupWord = {
       term,
       sentence,
-      sentenceIndex,
-      sourceTitle: getTodayEssay().essay.title,
+      sourceType,
+      sourceTitle,
     };
     const existing = state.words.find(
       (item) => normalizeLookupTerm(item.term) === term,
@@ -1423,7 +1423,7 @@
         term: selectedLookupWord.term,
         meaning: meaning || defaultMeaning,
         example: selectedLookupWord.sentence,
-        source: "essay",
+        source: selectedLookupWord.sourceType,
         sourceTitle: selectedLookupWord.sourceTitle,
         phonetic: entry?.p || "",
         senses: entry?.s || [],
@@ -1477,10 +1477,11 @@
           const sentenceIndex = Number(
             button.closest("[data-sentence-index]").dataset.sentenceIndex,
           );
-          lookupEssayWord(
+          lookupWord(
             button.dataset.word,
             essay.sentences[sentenceIndex],
-            sentenceIndex,
+            "essay",
+            essay.title,
           );
         });
       });
@@ -2000,7 +2001,7 @@
     const button = elements.inputTranscript.querySelector(
       `[data-input-sentence="${index}"]`,
     );
-    if (button) button.classList.add("is-reading");
+    button?.closest(".input-transcript-line")?.classList.add("is-reading");
     utterance.onend = utterance.onerror = () => {
       if (run === inputSpeechRun) clearInputHighlights();
     };
@@ -2029,12 +2030,14 @@
         clearInputHighlights();
         elements.inputTranscript
           .querySelector(`[data-input-sentence="${index}"]`)
+          ?.closest(".input-transcript-line")
           ?.classList.add("is-reading");
       };
       utterance.onend = () => {
         if (run !== inputSpeechRun) return;
         elements.inputTranscript
           .querySelector(`[data-input-sentence="${index}"]`)
+          ?.closest(".input-transcript-line")
           ?.classList.remove("is-reading");
         if (index === item.sentences.length - 1) {
           elements.inputPlayButton.textContent = "播放音频";
@@ -2060,15 +2063,32 @@
     elements.inputTranscript.innerHTML = item.sentences
       .map(
         (sentence, index) =>
-          `<button class="input-transcript-sentence" type="button" data-input-sentence="${index}">${escapeHtml(sentence)}</button>`,
+          `<div class="input-transcript-line" data-input-line="${index}">
+            <button class="input-sentence-play" type="button" data-input-sentence="${index}" aria-label="播放第 ${index + 1} 句">▶</button>
+            <span class="input-transcript-sentence">${renderClickableSentence(sentence)}</span>
+          </div>`,
       )
       .join("");
     elements.inputTranscript
-      .querySelectorAll("[data-input-sentence]")
+      .querySelectorAll(".input-sentence-play")
       .forEach((button) => {
         button.addEventListener("click", () =>
           speakInputSentence(Number(button.dataset.inputSentence)),
         );
+      });
+    elements.inputTranscript
+      .querySelectorAll(".essay-word")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          const line = button.closest("[data-input-line]");
+          const index = Number(line.dataset.inputLine);
+          lookupWord(
+            button.dataset.word,
+            item.sentences[index],
+            "input",
+            item.title,
+          );
+        });
       });
     elements.inputTranslation.innerHTML = `<p>${escapeHtml(item.translation.join(" "))}</p>`;
     elements.inputGlossary.innerHTML = item.glossary
@@ -2084,7 +2104,7 @@
     elements.inputGlossaryToggle.hidden = !inputTranscriptOpen;
     elements.inputTranscriptToggle.textContent = inputTranscriptOpen
       ? "隐藏文本"
-      : "显示文本并逐句听";
+      : "显示文本：点词、听句、收藏";
     elements.inputTranslationToggle.textContent = inputTranslationOpen
       ? "隐藏中文译文"
       : "显示中文译文";
