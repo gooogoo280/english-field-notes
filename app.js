@@ -193,7 +193,7 @@
   let currentDictationIndex = 0;
   let essaySpeechRun = 0;
   let inputSpeechRun = 0;
-  let wordLookupMode = "sentence";
+  let wordLookupMode = "word";
   let selectedLookupWord = null;
   let inputTranscriptOpen = false;
   let inputTranslationOpen = false;
@@ -413,6 +413,7 @@
       "essayReadPanel",
       "essayDictationPanel",
       "essayText",
+      "essayReadHint",
       "wordLookupPanel",
       "lookupWord",
       "lookupPhonetic",
@@ -1377,6 +1378,10 @@
       wordLookupMode === "word",
     );
     elements.essayText.classList.toggle("is-word-mode", wordLookupMode === "word");
+    elements.essayReadHint.textContent =
+      wordLookupMode === "word"
+        ? "点任意单词即可朗读并查看词性、释义；点星号直接收藏，不需要输入。"
+        : "点击任意一句可以单独听；也可以先播放整篇，再选出最难的一句反复跟读。";
     if (wordLookupMode === "word") {
       elements.essayText.innerHTML = essay.sentences
         .map(
