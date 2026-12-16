@@ -227,6 +227,7 @@
   }
 
   function defaultState() {
+    const initialIndex = getCyclePosition().index;
     return {
       version: 2,
       days: {},
@@ -236,6 +237,21 @@
       translationProgress: {},
       inputProgress: {},
       languageDrafts: {},
+      tracks: {
+        composition: {
+          index: initialIndex,
+          cycle: 0,
+          pendingAdvance: false,
+          completedDate: null,
+        },
+        translation: {
+          index: initialIndex,
+          cycle: 0,
+          pendingAdvance: false,
+          completedDate: null,
+        },
+      },
+      selectedExpressionTrack: "composition",
       activeTask: "sound",
       timer: {
         taskId: "sound",
@@ -272,6 +288,20 @@
         next.languageDrafts && typeof next.languageDrafts === "object"
           ? next.languageDrafts
           : {};
+      next.tracks = next.tracks || {};
+      ["composition", "translation"].forEach((trackName) => {
+        next.tracks[trackName] = {
+          ...defaultState().tracks[trackName],
+          ...(next.tracks[trackName] || {}),
+        };
+        if (!Number.isInteger(next.tracks[trackName].index)) {
+          next.tracks[trackName].index = getCyclePosition().index;
+        }
+      });
+      next.selectedExpressionTrack =
+        next.selectedExpressionTrack === "translation"
+          ? "translation"
+          : "composition";
       Object.values(next.days).forEach((day) => {
         if (!Array.isArray(day.tasks)) day.tasks = [];
         if (day.tasks.includes("speak") && !day.tasks.includes("essay")) {
@@ -545,6 +575,9 @@
   function completeActiveTask() {
     const task = getActiveTask();
     const day = getDay();
+    if (task.id === "essay") {
+      markExpressionCompleted(state.selectedExpressionTrack);
+    }
     if (!day.tasks.includes(task.id)) {
       day.tasks.push(task.id);
     }
@@ -1094,8 +1127,50 @@
     };
   }
 
+  function reconcileExpressionTrack(trackName) {
+    const normalizedName =
+      trackName === "translation" ? "translation" : "composition";
+    const track = state.tracks[normalizedName];
+    const today = localDateKey();
+    if (
+      track.pendingAdvance &&
+      track.completedDate &&
+      track.completedDate < today
+    ) {
+      const length =
+        normalizedName === "translation" ? TRANSLATIONS.length : ESSAYS.length;
+      track.index = (track.index + 1) % length;
+      if (track.index === 0) track.cycle = Number(track.cycle) + 1;
+      track.pendingAdvance = false;
+      track.completedDate = null;
+      saveState();
+    }
+    return track;
+  }
+
+  function getTrackPosition(trackName) {
+    const track = reconcileExpressionTrack(trackName);
+    return {
+      index: track.index,
+      day: track.index + 1,
+      cycle: Number(track.cycle) + 1,
+      pendingAdvance: track.pendingAdvance,
+    };
+  }
+
+  function markExpressionCompleted(trackName) {
+    const normalizedName =
+      trackName === "translation" ? "translation" : "composition";
+    reconcileExpressionTrack(normalizedName);
+    const track = state.tracks[normalizedName];
+    if (track.pendingAdvance) return;
+    track.pendingAdvance = true;
+    track.completedDate = localDateKey();
+    saveState();
+  }
+
   function getTodayEssay() {
-    const position = getCyclePosition();
+    const position = getTrackPosition("composition");
     const essay = ESSAYS[position.index];
     return {
       essay,
@@ -1105,9 +1180,13 @@
   }
 
   function getTodayEssayProgress() {
-    const dateKey = localDateKey();
-    const { essay } = getTodayEssay();
-    let progress = state.essayProgress[dateKey];
+    const { essay, position } = getTodayEssay();
+    const progressKey = `composition:${position.cycle}:${essay.id}`;
+    let progress = state.essayProgress[progressKey];
+    const legacyProgress = state.essayProgress[localDateKey()];
+    if (!progress && legacyProgress?.essayId === essay.id) {
+      progress = legacyProgress;
+    }
     if (!progress || progress.essayId !== essay.id) {
       progress = {
         essayId: essay.id,
@@ -1116,8 +1195,8 @@
         drafts: {},
         results: {},
       };
-      state.essayProgress[dateKey] = progress;
     }
+    state.essayProgress[progressKey] = progress;
     progress.attempted = Array.isArray(progress.attempted) ? progress.attempted : [];
     progress.correct = Array.isArray(progress.correct) ? progress.correct : [];
     progress.drafts = progress.drafts || {};
@@ -1143,6 +1222,10 @@
 
   function setExpressionTrack(track, { render = true } = {}) {
     expressionTrack = track === "translation" ? "translation" : "composition";
+    if (state.selectedExpressionTrack !== expressionTrack) {
+      state.selectedExpressionTrack = expressionTrack;
+      saveState();
+    }
     const isComposition = expressionTrack === "composition";
     elements.compositionTrackButton.classList.toggle("is-active", isComposition);
     elements.translationTrackButton.classList.toggle("is-active", !isComposition);
@@ -1358,7 +1441,7 @@
     const { essay, text, position } = getTodayEssay();
     const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
     if (expressionTrack === "composition") {
-      elements.expressionCycleLabel.textContent = `CYCLE DAY ${String(position.day).padStart(2, "0")} / ${CYCLE_LENGTH}`;
+      elements.expressionCycleLabel.textContent = `ESSAY · ${String(position.day).padStart(2, "0")} / ${CYCLE_LENGTH}`;
       elements.expressionCount.textContent = String(wordCount);
       elements.expressionCountLabel.textContent = `WORDS · ${essay.sentences.length} 句`;
     }
@@ -1442,7 +1525,7 @@
   }
 
   function getTodayTranslation() {
-    const position = getCyclePosition();
+    const position = getTrackPosition("translation");
     return {
       item: TRANSLATIONS[position.index],
       position,
@@ -1450,9 +1533,13 @@
   }
 
   function getTodayTranslationProgress() {
-    const dateKey = localDateKey();
-    const { item } = getTodayTranslation();
-    let progress = state.translationProgress[dateKey];
+    const { item, position } = getTodayTranslation();
+    const progressKey = `translation:${position.cycle}:${item.id}`;
+    let progress = state.translationProgress[progressKey];
+    const legacyProgress = state.translationProgress[localDateKey()];
+    if (!progress && legacyProgress?.id === item.id) {
+      progress = legacyProgress;
+    }
     if (!progress || progress.id !== item.id) {
       progress = {
         id: item.id,
@@ -1460,8 +1547,8 @@
         revealed: false,
         completed: false,
       };
-      state.translationProgress[dateKey] = progress;
     }
+    state.translationProgress[progressKey] = progress;
     progress.draft = typeof progress.draft === "string" ? progress.draft : "";
     progress.revealed = Boolean(progress.revealed);
     progress.completed = Boolean(progress.completed);
@@ -1481,7 +1568,7 @@
     const { item, position } = getTodayTranslation();
     const progress = getTodayTranslationProgress();
     if (expressionTrack === "translation") {
-      elements.expressionCycleLabel.textContent = `CYCLE DAY ${String(position.day).padStart(2, "0")} / ${CYCLE_LENGTH}`;
+      elements.expressionCycleLabel.textContent = `TRANSLATION · ${String(position.day).padStart(2, "0")} / ${CYCLE_LENGTH}`;
       elements.expressionCount.textContent = String(item.source.join("").length);
       elements.expressionCountLabel.textContent = `汉字 · ${item.source.length} 句`;
     }
@@ -1525,6 +1612,7 @@
     const progress = getTodayTranslationProgress();
     const wasCompleted = progress.completed;
     progress.completed = true;
+    markExpressionCompleted("translation");
     const day = getDay();
     if (!day.tasks.includes("essay")) {
       day.tasks.push("essay");
@@ -1798,6 +1886,7 @@
     const { essay } = getTodayEssay();
     const progress = getTodayEssayProgress();
     if (progress.attempted.length !== essay.sentences.length) return;
+    markExpressionCompleted("composition");
     const day = getDay();
     if (!day.tasks.includes("essay")) {
       day.tasks.push("essay");
@@ -2275,6 +2364,7 @@
     renderWords();
     renderErrors();
     renderInput();
+    expressionTrack = state.selectedExpressionTrack;
     setExpressionTrack(expressionTrack);
     if ("speechSynthesis" in window) {
       window.speechSynthesis.addEventListener?.("voiceschanged", () => {
